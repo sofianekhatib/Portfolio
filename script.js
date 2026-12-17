@@ -2,6 +2,55 @@
 // javaScript.js – Sofiane Khatib Portfolio
 // ==========================================
 
+const contactForm = document.getElementById('contact-form');
+const formStatus = document.getElementById('form-status');
+
+if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const button = contactForm.querySelector('button[type="submit"]');
+        const originalText = button.innerHTML;
+
+        button.disabled = true;
+        button.textContent = 'Envoi en cours...';
+        formStatus.classList.add('hidden');
+
+        const data = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            message: document.getElementById('message').value
+        };
+
+        try {
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.error || 'Une erreur est survenue.');
+            }
+
+            formStatus.textContent = 'Merci ! Votre message a bien été envoyé.';
+            formStatus.classList.remove('hidden', 'text-red-600');
+            formStatus.classList.add('text-emerald-600');
+
+            contactForm.reset();
+        } catch (error) {
+            formStatus.textContent = error.message;
+            formStatus.classList.remove('hidden', 'text-emerald-600');
+            formStatus.classList.add('text-red-600');
+        } finally {
+            button.disabled = false;
+            button.innerHTML = originalText;
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // ---------- DOM ELEMENTS ----------
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
